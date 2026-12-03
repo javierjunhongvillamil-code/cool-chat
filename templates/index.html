@@ -1,13 +1,13 @@
 <div id="messages"></div>
-<div id="online"></div>
 <form onsubmit="sendMessage(event)">
   <input autofocus />
   <button>send</button>
 </form>
-
+<h3>online (<span id="online-count">0</span>)</h3>
+<div id="online"></div>
 <script>
   const username = prompt("what is your user name?");
-
+  const onlineCount = document.querySelector("#online-count");
   const output = document.querySelector("#messages");
   const online = document.querySelector("#online");
 
@@ -44,11 +44,11 @@
 
   function renderOnline(content) {
     online.textContent = "";
+    onlineCount.textContent = content.users.length;
     console.log(content);
     for (const user of content.users) {
       online.innerHTML += `<div> 
-        <span>${user.username}</span>:
-        <span style="margin-left:2em">${user.timestamp}</span>
+        <span>${user.username}</span>
         </div>`;
     }
   }
@@ -59,19 +59,25 @@
     renderMessages(content);
   }, 1000);
 
-  setInterval(async () => {
+  async function pingOnlineandDisplay() {
     const response = await fetch("api/online", {
       method: "POST",
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
       },
-      
+
       body: JSON.stringify({ username }),
     });
 
     const content = await response.json();
     console.log(content);
     renderOnline(content);
+  }
+
+  pingOnlineandDisplay();
+
+  setInterval(async () => {
+    await pingOnlineandDisplay();
   }, 15_000);
 </script>
