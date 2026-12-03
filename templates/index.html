@@ -1,4 +1,5 @@
-<div></div>
+<div id="messages"></div>
+<div id="online"></div>
 <form onsubmit="sendMessage(event)">
   <input autofocus />
   <button>send</button>
@@ -7,12 +8,16 @@
 <script>
   const username = prompt("what is your user name?");
 
-  const output = document.querySelector("div");
+  const output = document.querySelector("#messages");
+  const online = document.querySelector("#online");
 
   async function sendMessage(event) {
     const message = document.querySelector("input");
     event.preventDefault();
 
+    if (message.value.trim() === "") {
+      return;
+    }
     const rawResponse = await fetch("api/chat", {
       method: "POST",
       headers: {
@@ -36,9 +41,37 @@
         </div>`;
     }
   }
+
+  function renderOnline(content) {
+    online.textContent = "";
+    console.log(content);
+    for (const user of content.users) {
+      online.innerHTML += `<div> 
+        <span>${user.username}</span>:
+        <span style="margin-left:2em">${user.timestamp}</span>
+        </div>`;
+    }
+  }
+
   setInterval(async () => {
     const response = await fetch("/api/messages");
     const content = await response.json();
     renderMessages(content);
   }, 1000);
+
+  setInterval(async () => {
+    const response = await fetch("api/online", {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      
+      body: JSON.stringify({ username }),
+    });
+
+    const content = await response.json();
+    console.log(content);
+    renderOnline(content);
+  }, 15_000);
 </script>
