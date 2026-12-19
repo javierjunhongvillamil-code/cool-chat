@@ -35,12 +35,12 @@
 
   function renderMessages(content) {
     output.textContent = "";
-    console.log(content);
     for (const message of content.messages) {
       output.innerHTML += `<div> 
+        <span title="${message.date}">${message.date.slice(16, 22)}</span>
         <span>${message.username}</span>:
         <span style="margin-left:1em">${message.message}</span>
-        <span style="margin-left:1em">${message.date}</span>
+        
         </div>`;
     }
   }
@@ -48,7 +48,6 @@
   function renderOnline(content) {
     online.textContent = "";
     onlineCount.textContent = content.users.length;
-    //console.log(content);
     for (const user of content.users) {
       online.innerHTML += `<div> 
         <span>${user.username}</span>
@@ -74,7 +73,6 @@
     });
 
     const content = await response.json();
-    console.log(content);
     renderOnline(content);
   }
 
