@@ -6,13 +6,15 @@
 <h3>online (<span id="online-count">0</span>)</h3>
 <div id="online"></div>
 <script>
-  const username = prompt("what is your user name?");
+  const username = prompt("what is your user name?") || "DEFAULTER";
+
   const onlineCount = document.querySelector("#online-count");
   const output = document.querySelector("#messages");
   const online = document.querySelector("#online");
 
   async function sendMessage(event) {
     const message = document.querySelector("input");
+    const date = Date();
     event.preventDefault();
 
     if (message.value.trim() === "") {
@@ -24,7 +26,7 @@
         Accept: "application/json",
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ username, message: message.value }),
+      body: JSON.stringify({ username, message: message.value, date }),
     });
     const content = await rawResponse.json();
     renderMessages(content);
@@ -38,6 +40,7 @@
       output.innerHTML += `<div> 
         <span>${message.username}</span>:
         <span style="margin-left:1em">${message.message}</span>
+        <span style="margin-left:1em">${message.date}</span>
         </div>`;
     }
   }
@@ -45,7 +48,7 @@
   function renderOnline(content) {
     online.textContent = "";
     onlineCount.textContent = content.users.length;
-    console.log(content);
+    //console.log(content);
     for (const user of content.users) {
       online.innerHTML += `<div> 
         <span>${user.username}</span>

@@ -19,9 +19,13 @@ def messages():
 def chat():
     # room = request.json['room']
     username = request.json['username']
+    date = request.json['date']
     message = request.json['message']
-    chat_messages.append({"username" : username,
-              "message" : message})
+    chat_messages.append({
+        "username": username,
+        "message": message,
+        "date": date
+    })
     return {"messages":chat_messages}
 
 @app.route("/api/online",methods = ["POST"])
